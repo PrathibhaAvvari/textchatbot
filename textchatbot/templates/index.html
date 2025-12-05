@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offline Dynamic Chatbot</title>
+<style>
+body { font-family: Arial; background: #f4f4f9; display: flex; justify-content: center; }
+#chatbox { width: 400px; margin-top: 50px; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+#messages { height: 400px; overflow-y: auto; margin-bottom: 10px; }
+.message { padding: 10px; border-radius: 8px; margin-bottom: 8px; }
+.user { background: #d1e7ff; align-self: flex-end; }
+.bot { background: #eaeaea; }
+input, button { padding: 10px; width: calc(100% - 22px); border-radius: 5px; border: 1px solid #ccc; }
+button { margin-top: 5px; background: #007bff; color: white; border: none; cursor: pointer; }
+button:hover { background: #0056b3; }
+</style>
+</head>
+<body>
+<div id="chatbox">
+    <h2>💬 Offline Chatbot</h2>
+    <div id="messages"></div>
+    <input type="text" id="userInput" placeholder="Type a message..." />
+    <button onclick="sendMessage()">Send</button>
+</div>
+
+<script>
+async function sendMessage() {
+    const input = document.getElementById("userInput");
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    appendMessage("You", msg, "user");
+    input.value = "";
+
+    const response = await fetch("/get", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: msg })
+    });
+    const data = await response.json();
+    appendMessage("Bot", data.reply, "bot");
+}
+
+function appendMessage(sender, text, cls) {
+    const msgContainer = document.createElement("div");
+    msgContainer.className = "message " + cls;
+    msgContainer.textContent = `${sender}: ${text}`;
+    document.getElementById("messages").appendChild(msgContainer);
+    msgContainer.scrollIntoView({ behavior: "smooth" });
+}
+</script>
+</body>
+</html>
